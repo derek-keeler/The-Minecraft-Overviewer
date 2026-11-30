@@ -220,6 +220,30 @@ class BlockstateTests(unittest.TestCase):
                         self.assertIn(converted, textures.blockmap_generators)
 
 
+class ChunkStatusTests(unittest.TestCase):
+    def test_full_and_unfinished_status_in_both_save_formats(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rset = world.RegionSet(directory, "region")
+            region = Mock()
+            with patch.object(rset, "_get_region_path", return_value="region.mca"), \
+                    patch.object(rset, "_get_regionobj", return_value=region):
+                for version, key, incomplete in (
+                    (5023, "Status", "minecraft:noise"),
+                    (5132, "status", "minecraft:initialize_light"),
+                ):
+                    for read in (rset.get_chunk, rset.get_chunk_lite):
+                        with self.subTest(version=version, reader=read.__name__):
+                            chunk = {"DataVersion": version, key: "minecraft:full"}
+                            region.load_chunk.return_value = ("", chunk)
+                            self.assertEqual(read(0, 0)[key], "minecraft:full")
+                            chunk[key] = incomplete
+                            with self.assertRaises(world.ChunkDoesntExist):
+                                read(0, 0)
+
+                region.load_chunk.return_value = ("", {"DataVersion": 5132, "Entities": []})
+                self.assertEqual(rset.get_chunk_lite(0, 0)["Entities"], [])
+
+
 class SpawnTests(unittest.TestCase):
     def test_spawn_uses_absolute_section_y_and_yzx_array_order(self):
         rset = Mock()

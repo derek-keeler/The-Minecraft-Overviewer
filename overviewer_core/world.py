@@ -2671,7 +2671,9 @@ class RegionSet(object):
                 # This world was (probably) generated post 21w43a
                 chunk_data['Sections'] = chunk_data.get('sections', [])
 
-        if chunk_data.get("Status", "") not in ("minecraft:full", "postprocessed", "fullchunk", "mobs_spawned", "spawn", "full", ""):
+        # Modern terrain chunks use lowercase "status"; entity chunks can omit it.
+        status = chunk_data.get("status", chunk_data.get("Status", ""))
+        if status not in ("minecraft:full", "postprocessed", "fullchunk", "mobs_spawned", "spawn", "full", ""):
             raise ChunkDoesntExist("Chunk %s,%s doesn't exist" % (x,z))
 
         # Stitch the data version back into the chunk data if it was lost
