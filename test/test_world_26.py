@@ -141,7 +141,8 @@ class BlockstateTests(unittest.TestCase):
             self.read_chunk(chunk)
 
     def test_new_biomes_and_unknown_biome_diagnostic(self):
-        for name, expected in (("sulfur_caves", 65), ("dappled_forest", 66)):
+        for name, expected in (("sulfur_caves", 65), ("dappled_forest", 66),
+                               ("ice_caves", 67)):
             with self.subTest(name=name):
                 section = {"biomes": {"palette": ["minecraft:" + name]}}
                 result = self.rset._get_biomedata_v118(section)
@@ -149,6 +150,55 @@ class BlockstateTests(unittest.TestCase):
                 self.assertTrue(numpy.all(result == expected))
         with self.assertRaisesRegex(nbt.CorruptChunkError, "Unsupported biome"):
             self.rset._get_biomedata_v118({"biomes": {"palette": ["minecraft:future"]}})
+
+    def test_26_4_ice_blocks_have_registered_renderers(self):
+        defaults = (
+            ("minecraft:brittle_ice", (269, 0)),
+            ("minecraft:ice_crystal", (270, 1)),
+            ("minecraft:icicle", (271, 8)),
+        )
+        for name, expected in defaults:
+            with self.subTest(name=name):
+                converted = self.rset._get_block(name)
+                self.assertEqual(converted, expected)
+                self.assertIn(converted, textures.blockmap_generators)
+
+        for age in range(4):
+            converted = self.rset._get_block({
+                "id": "minecraft:brittle_ice",
+                "properties": {"age": str(age)},
+            })
+            self.assertIn(converted, textures.blockmap_generators)
+
+        for facing, value in (("down", 0), ("up", 1), ("east", 2),
+                              ("south", 3), ("west", 4), ("north", 5)):
+            converted = self.rset._get_block({
+                "id": "minecraft:ice_crystal",
+                "properties": {"facing": facing},
+            })
+            self.assertEqual(converted, (270, value))
+            self.assertIn(converted, textures.blockmap_generators)
+
+        for thickness, value in (("tip", 0), ("tip_merge", 1), ("middle", 2),
+                                 ("frustum", 3), ("base", 4)):
+            for direction, direction_flag in (("up", 0), ("down", 8)):
+                for attached, attached_flag in (("false", 0), ("true", 16)):
+                    with self.subTest(thickness=thickness, direction=direction,
+                                      attached=attached):
+                        converted = self.rset._get_block({
+                            "id": "minecraft:icicle",
+                            "properties": {
+                                "attached": attached,
+                                "thickness": thickness,
+                                "vertical_direction": direction,
+                                "waterlogged": "false",
+                            },
+                        })
+                        self.assertEqual(
+                            converted,
+                            (271, value | direction_flag | attached_flag),
+                        )
+                        self.assertIn(converted, textures.blockmap_generators)
 
     def test_sulfur_spike_direction_and_thickness(self):
         for direction, flag in (("up", 0), ("down", 8)):
@@ -218,6 +268,30 @@ class BlockstateTests(unittest.TestCase):
                             "properties": properties,
                         })
                         self.assertIn(converted, textures.blockmap_generators)
+
+
+class ChunkStatusTests(unittest.TestCase):
+    def test_full_and_unfinished_status_in_both_save_formats(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rset = world.RegionSet(directory, "region")
+            region = Mock()
+            with patch.object(rset, "_get_region_path", return_value="region.mca"), \
+                    patch.object(rset, "_get_regionobj", return_value=region):
+                for version, key, incomplete in (
+                    (5023, "Status", "minecraft:noise"),
+                    (5132, "status", "minecraft:initialize_light"),
+                ):
+                    for read in (rset.get_chunk, rset.get_chunk_lite):
+                        with self.subTest(version=version, reader=read.__name__):
+                            chunk = {"DataVersion": version, key: "minecraft:full"}
+                            region.load_chunk.return_value = ("", chunk)
+                            self.assertEqual(read(0, 0)[key], "minecraft:full")
+                            chunk[key] = incomplete
+                            with self.assertRaises(world.ChunkDoesntExist):
+                                read(0, 0)
+
+                region.load_chunk.return_value = ("", {"DataVersion": 5132, "Entities": []})
+                self.assertEqual(rset.get_chunk_lite(0, 0)["Entities"], [])
 
 
 class SpawnTests(unittest.TestCase):
