@@ -141,7 +141,8 @@ class BlockstateTests(unittest.TestCase):
             self.read_chunk(chunk)
 
     def test_new_biomes_and_unknown_biome_diagnostic(self):
-        for name, expected in (("sulfur_caves", 65), ("dappled_forest", 66)):
+        for name, expected in (("sulfur_caves", 65), ("dappled_forest", 66),
+                               ("ice_caves", 67)):
             with self.subTest(name=name):
                 section = {"biomes": {"palette": ["minecraft:" + name]}}
                 result = self.rset._get_biomedata_v118(section)

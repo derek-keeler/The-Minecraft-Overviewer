@@ -434,6 +434,7 @@ class RegionSet(object):
             'minecraft:pale_garden',
             'minecraft:sulfur_caves',
             'minecraft:dappled_forest',
+            'minecraft:ice_caves',
         ]
 
         self._blockmap = {
