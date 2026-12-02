@@ -883,6 +883,9 @@ class RegionSet(object):
             'minecraft:cinnabar': (266, 0),
             'minecraft:potent_sulfur': (267, 0),
             'minecraft:sulfur_spike': (268, 0),
+            'minecraft:brittle_ice': (269, 0),
+            'minecraft:ice_crystal': (270, 0),
+            'minecraft:icicle': (271, 0),
 
             'minecraft:armor_stand': (416, 0),  # not rendering
 
@@ -1991,13 +1994,19 @@ class RegionSet(object):
                 data |= (4 << 4)
             if p['west'] == 'true':
                 data |= (8 << 4)
-        elif key in ('minecraft:pointed_dripstone', 'minecraft:sulfur_spike'):
+        elif key in ('minecraft:pointed_dripstone', 'minecraft:sulfur_spike',
+                     'minecraft:icicle'):
             p = properties
             data = {'tip': 0, 'tip_merge': 1, 'middle': 2, 'frustum': 3, 'base': 4}[p['thickness']]
             data |= {'up': 0, 'down': 0b1000}[p['vertical_direction']]
-        elif key in ['minecraft:small_amethyst_bud', 'minecraft:medium_amethyst_bud', 'minecraft:large_amethyst_bud']:
+            if key == 'minecraft:icicle' and p['attached'] == 'true':
+                data |= 0b10000
+        elif key in ['minecraft:small_amethyst_bud', 'minecraft:medium_amethyst_bud',
+                     'minecraft:large_amethyst_bud', 'minecraft:ice_crystal']:
             p = properties
             data = {'down': 0, 'up': 1, 'east': 2, 'south': 3, 'west': 4, 'north': 5}[p['facing']]
+        elif key == 'minecraft:brittle_ice':
+            data = int(properties['age'])
         elif key == 'minecraft:lightning_rod' or key in generate_copper('lightning_rod'):
             p = properties
             if p['waterlogged'] == 'true':

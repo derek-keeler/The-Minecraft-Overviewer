@@ -151,6 +151,55 @@ class BlockstateTests(unittest.TestCase):
         with self.assertRaisesRegex(nbt.CorruptChunkError, "Unsupported biome"):
             self.rset._get_biomedata_v118({"biomes": {"palette": ["minecraft:future"]}})
 
+    def test_26_4_ice_blocks_have_registered_renderers(self):
+        defaults = (
+            ("minecraft:brittle_ice", (269, 0)),
+            ("minecraft:ice_crystal", (270, 1)),
+            ("minecraft:icicle", (271, 8)),
+        )
+        for name, expected in defaults:
+            with self.subTest(name=name):
+                converted = self.rset._get_block(name)
+                self.assertEqual(converted, expected)
+                self.assertIn(converted, textures.blockmap_generators)
+
+        for age in range(4):
+            converted = self.rset._get_block({
+                "id": "minecraft:brittle_ice",
+                "properties": {"age": str(age)},
+            })
+            self.assertIn(converted, textures.blockmap_generators)
+
+        for facing, value in (("down", 0), ("up", 1), ("east", 2),
+                              ("south", 3), ("west", 4), ("north", 5)):
+            converted = self.rset._get_block({
+                "id": "minecraft:ice_crystal",
+                "properties": {"facing": facing},
+            })
+            self.assertEqual(converted, (270, value))
+            self.assertIn(converted, textures.blockmap_generators)
+
+        for thickness, value in (("tip", 0), ("tip_merge", 1), ("middle", 2),
+                                 ("frustum", 3), ("base", 4)):
+            for direction, direction_flag in (("up", 0), ("down", 8)):
+                for attached, attached_flag in (("false", 0), ("true", 16)):
+                    with self.subTest(thickness=thickness, direction=direction,
+                                      attached=attached):
+                        converted = self.rset._get_block({
+                            "id": "minecraft:icicle",
+                            "properties": {
+                                "attached": attached,
+                                "thickness": thickness,
+                                "vertical_direction": direction,
+                                "waterlogged": "false",
+                            },
+                        })
+                        self.assertEqual(
+                            converted,
+                            (271, value | direction_flag | attached_flag),
+                        )
+                        self.assertIn(converted, textures.blockmap_generators)
+
     def test_sulfur_spike_direction_and_thickness(self):
         for direction, flag in (("up", 0), ("down", 8)):
             for thickness, value in (("tip", 0), ("tip_merge", 1), ("middle", 2),
