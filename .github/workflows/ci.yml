@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+      - dk-main
       - snapshot
   pull_request:
     branches:
       - main
+      - dk-main
       - snapshot
 
 jobs:
