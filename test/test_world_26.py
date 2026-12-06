@@ -217,6 +217,46 @@ class BlockstateTests(unittest.TestCase):
                     textures.BLOCKTEXTURE + "sulfur_spike_%s_%s.png" % (direction, thickness))
                 self.assertIsNotNone(image)
 
+    def test_attached_icicle_renders_attachment_shell(self):
+        texture = Image.new("RGBA", (16, 16), (100, 150, 200, 128))
+        tex = textures.Textures()
+        with patch.object(tex, "load_image_texture", return_value=texture) as load:
+            image = textures.blockmap_generators[271, 8](tex, 271, 8)
+        load.assert_called_once_with(textures.BLOCKTEXTURE + "icicle_tip.png")
+        unattached = image
+
+        tex = textures.Textures()
+        with patch.object(tex, "load_image_texture", return_value=texture) as load:
+            image = textures.blockmap_generators[271, 24](tex, 271, 24)
+        self.assertEqual(
+            [call.args[0] for call in load.call_args_list],
+            [
+                textures.BLOCKTEXTURE + "icicle_tip.png",
+                textures.BLOCKTEXTURE + "icicle_side.png",
+                textures.BLOCKTEXTURE + "icicle_top.png",
+            ],
+        )
+        self.assertFalse(numpy.array_equal(
+            numpy.asarray(unattached), numpy.asarray(image)))
+
+    def test_icicle_attachment_surface_follows_vertical_direction(self):
+        texture = Image.new("RGBA", (16, 16), (100, 150, 200, 128))
+        tex = textures.Textures()
+        with patch.object(tex, "build_full_block",
+                          return_value=Image.new("RGBA", (24, 24))) as build:
+            with patch.object(tex, "load_image_texture", return_value=texture):
+                textures.blockmap_generators[271, 24](tex, 271, 24)
+                textures.blockmap_generators[271, 16](tex, 271, 16)
+
+        down_top, *down_sides, down_bottom = build.call_args_list[0].args
+        up_top, *up_sides, up_bottom = build.call_args_list[1].args
+        self.assertIsNotNone(down_top)
+        self.assertIsNone(down_bottom)
+        self.assertIsNone(up_top)
+        self.assertIsNotNone(up_bottom)
+        self.assertTrue(all(side is texture for side in down_sides))
+        self.assertTrue(all(side is texture for side in up_sides))
+
     def test_26_3_blocks_have_registered_renderers(self):
         colors = (
             "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",

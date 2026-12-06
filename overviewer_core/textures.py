@@ -6879,7 +6879,17 @@ def pointed_dripstone(self, blockid, data):
         tex = self.load_image_texture(BLOCKTEXTURE + "icicle_%s.png" % names[data & 7])
         if not data & 0b1000:
             tex = tex.transpose(Image.FLIP_TOP_BOTTOM)
-        return self.build_sprite(tex)
+        sprite = self.build_sprite(tex)
+        if not data & 0b10000:
+            return sprite
+
+        side = self.load_image_texture(BLOCKTEXTURE + "icicle_side.png")
+        attachment = self.load_image_texture(BLOCKTEXTURE + "icicle_top.png")
+        top = attachment if data & 0b1000 else None
+        bottom = None if data & 0b1000 else attachment
+        shell = self.build_full_block(top, side, side, side, side, bottom)
+        alpha_over(shell, sprite, (0, 0), sprite)
+        return shell
 
     name = "sulfur_spike" if blockid == 268 else "pointed_dripstone"
     up_down = "down" if data & 0b1000 else "up"
