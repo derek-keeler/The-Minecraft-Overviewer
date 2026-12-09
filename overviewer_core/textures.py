@@ -6871,7 +6871,26 @@ def deepslate(self, blockid, data):
     return self.build_axis_block(top, side, data)
 
 @material(blockid=[1110, 268], data=list(range(16)), transparent=True)
+@material(blockid=271, data=[value + flag for flag in (0, 8, 16, 24)
+                             for value in range(5)], transparent=True)
 def pointed_dripstone(self, blockid, data):
+    if blockid == 271:
+        names = ("tip", "tip_merge", "middle", "frustum", "base")
+        tex = self.load_image_texture(BLOCKTEXTURE + "icicle_%s.png" % names[data & 7])
+        if not data & 0b1000:
+            tex = tex.transpose(Image.FLIP_TOP_BOTTOM)
+        sprite = self.build_sprite(tex)
+        if not data & 0b10000:
+            return sprite
+
+        side = self.load_image_texture(BLOCKTEXTURE + "icicle_side.png")
+        attachment = self.load_image_texture(BLOCKTEXTURE + "icicle_top.png")
+        top = attachment if data & 0b1000 else None
+        bottom = None if data & 0b1000 else attachment
+        shell = self.build_full_block(top, side, side, side, side, bottom)
+        alpha_over(shell, sprite, (0, 0), sprite)
+        return shell
+
     name = "sulfur_spike" if blockid == 268 else "pointed_dripstone"
     up_down = "down" if data & 0b1000 else "up"
     if (data & 4) == 4: # base
@@ -6890,12 +6909,17 @@ block(blockid=265, top_image=BLOCKTEXTURE + "sulfur.png")
 block(blockid=266, top_image=BLOCKTEXTURE + "cinnabar.png")
 block(blockid=267, top_image=BLOCKTEXTURE + "potent_sulfur.png")
 
+@material(blockid=269, data=list(range(4)), transparent=True, solid=True)
+def brittle_ice(self, blockid, data):
+    texture = self.load_image_texture(BLOCKTEXTURE + "brittle_ice_%d.png" % data)
+    return self.build_block(texture, texture)
+
 @material(blockid=1112, data=0, transparent=True)
 def hangings_roots(self, blockid, data):
     tex = self.load_image_texture(BLOCKTEXTURE + "hanging_roots.png")
     return self.build_sprite(tex)
 
-@material(blockid=[1113, 1114, 1115, 1232], data=list(range(6)), transparent=True)
+@material(blockid=[1113, 1114, 1115, 1232, 270], data=list(range(6)), transparent=True)
 def amethyst_bud(self, blockid, data):
     if blockid == 1113:
         tex = self.load_image_texture(BLOCKTEXTURE + "small_amethyst_bud.png")
@@ -6905,6 +6929,8 @@ def amethyst_bud(self, blockid, data):
         tex = self.load_image_texture(BLOCKTEXTURE + "large_amethyst_bud.png")
     elif blockid == 1232:
         tex = self.load_image_texture(BLOCKTEXTURE + "amethyst_cluster.png")
+    elif blockid == 270:
+        tex = self.load_image_texture(BLOCKTEXTURE + "ice_crystal.png")
 
     def draw_north():
         rotated = tex.rotate(90)

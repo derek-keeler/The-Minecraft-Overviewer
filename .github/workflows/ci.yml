@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+      - dk-main
       - snapshot
   pull_request:
     branches:
       - main
+      - dk-main
       - snapshot
 
 jobs:
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout Overviewer
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install system dependencies
         run: |

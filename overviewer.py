@@ -363,6 +363,7 @@ def main():
         for rm in rendermodes:
             renders["world-" + rm] = {
                 "world": "world",
+                "dimension": "overworld",
                 "title": "Overviewer Render (%s)" % rm,
                 "rendermode": rm,
             }

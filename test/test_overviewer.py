@@ -1,9 +1,23 @@
 import unittest
 from unittest.mock import patch
+from pathlib import Path
 import posixpath
+import tempfile
 import overviewer
 
 class OverviewerTest(unittest.TestCase):
+
+    def test_positional_render_supplies_overworld_dimension(self):
+        with tempfile.TemporaryDirectory() as directory:
+            save = Path(directory) / "world"
+            save.mkdir()
+            (save / "level.dat").touch()
+            output = Path(directory) / "map"
+            args = ["overviewer.py", "--update-web-assets",
+                    "--rendermodes=normal,smooth-lighting", str(save), str(output)]
+            with patch("sys.argv", args):
+                self.assertEqual(overviewer.main(), 0)
+            self.assertTrue((output / "index.html").is_file())
 
     @patch('os.path.sep', new='/')
     @patch('os.path.expanduser', return_value='/home/user')

@@ -125,6 +125,7 @@ static Biome biome_table[] = {
     /* 65 */
     {"Sulfur Caves",                0.8,  0.4, 255, 255, 255,  52, 191, 137, 0xaba64f, 0},
     {"Dappled Forest",              0.6,  0.6, 255, 255, 255,  55,  81,  84, 0xdf6827, 0xe68e30},
+    {"Ice Caves",                   0.0,  0.0, 255, 255, 255,  20,  85, 155},
 };
 
 #define NUM_BIOMES (sizeof(biome_table) / sizeof(Biome))

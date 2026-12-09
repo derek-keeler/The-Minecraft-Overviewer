@@ -85,6 +85,11 @@ Resource-pack precedence is preserved across renamed assets. For example::
 
     texturepath = r"C:\Users\you\AppData\Roaming\.minecraft\versions\26.3\26.3.jar"
 
+For prerelease and snapshot versions, set ``texturepath`` to the matching
+client jar explicitly because automatic texture discovery only selects release
+jars. Overviewer reads the lowercase chunk ``status`` field used by modern
+saves and skips unfinished terrain chunks.
+
 Specifying a different rendermode
 ---------------------------------
 There are a few built-in rendermodes for you to choose from. Each will render

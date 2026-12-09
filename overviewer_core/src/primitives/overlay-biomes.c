@@ -98,6 +98,7 @@ static struct BiomeColor default_biomes[] = {
     {64, 0x8F, 0xBC, 0x8F}, // Pale Garden
     {65, 0xAB, 0xA6, 0x4F}, // Sulfur Caves
     {66, 0xDF, 0x68, 0x27}, // Dappled Forest
+    {67, 0x87, 0xCE, 0xEB}, // Ice Caves
 
     /* end of list marker */
     {255, 0, 0, 0}};
